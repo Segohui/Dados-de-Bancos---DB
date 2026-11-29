@@ -205,10 +205,14 @@ INSERT INTO tag (nome) VALUES
 ('air fryer acoplada');
 
 INSERT INTO localizacao 
-    (nome   ,anguloX, anguloY) VALUES
+    (nome   , anguloX, anguloY) VALUES
     ('IC'   , -22.81372610472813    , -47.06384660893944 ),
     ('CB'   , -22.817531128749707   , -47.06858811274335 ),
-    ('IFGW' , -22.81749878775169    , -47.067696591066365);
+    ('IFGW' , -22.81749878775169    , -47.067696591066365),
+    ('DEQ'  , -22.816459199417327   , -47.06721778613684 ),
+    ('PB'   , -22.817473631157807   , -47.07067376992894 ),
+    ('IQ'   , -22.81868990367614    , -47.068259447906556 ),
+    ('FEA'  , -22.820505070964888   , -47.067722194687036);
 
 INSERT INTO assento 
 (id , data_publicacao   , estado      , nome_localizacao) VALUES
@@ -223,7 +227,13 @@ INSERT INTO assento
 (9          , '2026-02-01'      , 'existe'    , 'CB'),
 (10         , '2026-01-02'      , 'existe'    , 'CB'),
 (11         , '2026-01-01'      , 'existe'    , 'CB'),
-(12         , '2026-01-01'      , 'nao existe', 'CB');
+(12         , '2026-01-01'      , 'nao existe', 'CB'),
+(13         , '2026-08-04'      , 'nao existe', 'DEQ'),
+(14         , '2026-09-03'      , 'nao existe', 'PB'),
+(15         , '2026-09-12'      , 'nao existe', 'IQ'),
+(16         , '2026-05-02'      , 'nao existe', 'IQ'),
+(17         , '2026-02-09'      , 'nao existe', 'FEA'),
+(18         , '2026-11-23'      , 'nao existe', 'FEA');
 
 INSERT INTO foto (file_path, id_assento) VALUES
 ('000000001.jpg', 1),
@@ -246,14 +256,26 @@ INSERT INTO foto (file_path, id_assento) VALUES
 ('000000018.jpg', 11),
 ('000000019.jpg', 12),
 ('000000020.jpg', 12),
-('000000021.jpg', 12);
+('000000021.jpg', 12),
+('000000022.jpg', 13),
+('000000023.jpg', 14),
+('000000024.jpg', 14),
+('000000025.jpg', 15),
+('000000026.jpg', 15),
+('000000027.jpg', 16),
+('000000028.jpg', 17),
+('000000029.jpg', 17),
+('000000030.jpg', 18);
 
 INSERT INTO fabricante (nome, cnpj) VALUES
 ('Tramontana S.A.', '12.345.678/0001-90'),
 ('Tak&Stik Móveis', '98.765.432/0001-10'),
 ('Ikéia Brasil', '11.222.333/0001-44'),
 ('Herman Muller', '55.666.777/0001-88'),
-('Marfinito Plásticos', '44.555.666/0001-99');
+('Marfinito Plásticos', '44.555.666/0001-99'),
+('Void Benches', '00.000.000/0000-00'),
+('Caine & Abel Seats and Adventures Co', '57.575.757/5757-57'),
+('Chico Bancos', '11.111.111/1111-11');
 
 INSERT INTO produz (cnpj_fabricante, id_assento) VALUES
 ('12.345.678/0001-90', 1),
@@ -267,7 +289,13 @@ INSERT INTO produz (cnpj_fabricante, id_assento) VALUES
 ('11.222.333/0001-44', 9),
 ('11.222.333/0001-44', 10),
 ('11.222.333/0001-44', 11),
-('98.765.432/0001-10', 12);
+('98.765.432/0001-10', 12),
+('00.000.000/0000-00', 13),
+('57.575.757/5757-57', 14),
+('57.575.757/5757-57', 15),
+('11.111.111/1111-11', 16),
+('57.575.757/5757-57', 17),
+('11.111.111/1111-11', 18);
 
 -- tags que descrevem o assento de id 1, e assim para os outros assentos
 INSERT INTO descreve (id_tag, id_assento)
@@ -392,6 +420,71 @@ WHERE nome IN (
     'dá para deitar',
     'ar livre'
 );
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 13
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'acompanha uma mesa',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 14
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 15
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 16
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 17
+FROM tag
+WHERE nome IN (
+    'possui encosto',
+    'possui braço',
+    'social',
+    'material: madeira',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 18
+FROM tag
+WHERE nome IN (
+    'possui encosto',
+    'social',
+    'material: metal',
+    'dá para deitar',
+    'ar livre'
+);
+
 
 INSERT INTO avalia
     (user_tag, id_assento, nota, data_avaliacao, comentario) VALUES
