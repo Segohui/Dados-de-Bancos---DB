@@ -12,7 +12,7 @@ CREATE TABLE usuario (
     data_criacao        DATE            NOT NULL    DEFAULT current_date,
     foto_perfil_url     VARCHAR(32)     NOT NULL    DEFAULT 'foto_perfil_Blank.png',
     -- armazenado como char, salvando o link da imagem salva no sistema
-    biografia           VARCHAR(64),
+    biografia           VARCHAR(128),
     seguindo            INT             NOT NULL    DEFAULT 0,
     seguidores          INT             NOT NULL    DEFAULT 0,
     n_bancos_avaliados  INT             NOT NULL    DEFAULT 0,
@@ -81,7 +81,7 @@ CREATE TABLE avalia (
     id_assento INT NOT NULL,
     nota INT NOT NULL,
     data_avaliacao DATE NOT NULL,
-    comentario VARCHAR(150),
+    comentario VARCHAR(512),
     PRIMARY KEY (user_tag, id_assento),
     FOREIGN KEY (user_tag) REFERENCES usuario(user_tag),
     FOREIGN KEY (id_assento) REFERENCES assento(id),
@@ -134,44 +134,87 @@ CREATE TABLE manutencao (
 
 INSERT INTO usuario 
     (user_tag           , username      ,data_nascimento ,data_criacao   ,foto_perfil_url           ,biografia)     VALUES
-    ('ana'              ,'AnaAvalia'    ,'2005-02-12'    ,'2025-06-06'   ,'foto_perfil_Blank.png'   ,NULL   ),
-    ('bruno'            ,'Bru'          ,'1999-12-12'    ,'2025-06-07'   ,'foto_customTeste.png'    ,NULL   ),
-    ('carla'            ,'carla'        ,'2013-03-23'    ,'2025-05-08'   ,'foto_claraTReste.png'    ,'bio'  ),
-    ('diego'            ,'NaoEoDiego'   ,'2000-09-11'    ,'2025-05-05'   ,'foto_perfil_Blank.png'   ,'gloria aos bancos'),
-    ('abobora'          ,'Aboboras'     ,'2003-01-03'    ,'2025-05-05'   ,'foto_abobora.png'        ,'abobora'),
-    ('sixbancoseven'    ,'SIXS7VEN'     ,'2008-06-07'    ,'2025-04-05'   ,'foto_sixseven.png'       ,'SIX SEVEN!!!!!!'),
-    ('conta'            ,'Aurelio'      ,'2001-25-12'    ,'2025-05-13'   ,'foto_conta.png'          ,NULL),
-    ('bomDIA'           ,'DIAbom'       ,'2000-09-10'    ,'2025-03-14'   ,'foto_diaSOL.png'         ,'se você esta vendo isso, bom dia'),
-    ('yay'              ,'yay :D'       ,'1999-12-31'    ,'2025-12-05'   ,'foto_yay.png'            ,'yay')
+    ('ana'              ,'AnaAvalia'        ,'2005-02-12'    ,'2025-06-06'   ,'foto_perfil_Blank.png'   ,NULL   ),
+    ('bruno'            ,'Bru'              ,'1999-12-12'    ,'2025-06-07'   ,'foto_customTeste.png'    ,NULL   ),
+    ('carla'            ,'carla'            ,'2012-03-23'    ,'2025-05-08'   ,'foto_claraTReste.png'    ,'bio'  ),
+    ('diego'            ,'NaoEoDiego'       ,'2000-09-11'    ,'2025-05-05'   ,'foto_perfil_Blank.png'   ,'gloria aos bancos'),
+    ('abobora'          ,'Aboboras'         ,'2003-01-03'    ,'2025-05-15'   ,'foto_abobora.png'        ,'abobora'),
+    ('sixbancoseven'    ,'SIXS7VEN'         ,'2008-06-07'    ,'2025-04-05'   ,'foto_sixseven.png'       ,'SIX SEVEN!!!!!!'),
+    ('conta'            ,'Aurelio'          ,'2001-12-25'    ,'2025-05-13'   ,'foto_conta.png'          ,NULL),
+    ('bomDIA'           ,'DIAbom'           ,'2000-09-10'    ,'2025-03-14'   ,'foto_diaSOL.png'         ,'se você esta vendo isso, bom dia'),
+    ('yay'              ,'yay :D'           ,'1998-08-27'    ,'2025-08-06'   ,'foto_yay.png'            ,'yay'),
+    ('shrek'            ,'shrek'            ,'2001-05-18'    ,'2025-08-12'   ,'foto_shrek.png'          ,'Somebody once told me the world was gonna roll me. I aint the sharpest tool in the shelf.'),
+    ('zZzGustavozZz'    ,'gustupendo'       ,'1999-02-08'    ,'2025-07-29'   ,'foto_zZzGustavozZz.png'  ,'é sim'),
+    ('agnaldo'          ,'agnaldo'          ,'1990-09-09'    ,'2025-10-01'   ,'foto_agnaldo.png'        ,'o verdadeiro agnaldo'),
+    ('peixebolagato'    ,'peixe bola gatos' ,'2005-06-09'    ,'2025-10-09'   ,'foto_peixebolagato.png'  ,'O conforto dos bancos é essencial para deleitar da vida em sociedade.'),
+    ('kinger'           ,'kinger'           ,'1969-12-27'    ,'2025-11-15'   ,'foto_kinger.png'         ,'I love bugs!'),
+    ('queenie'          ,'queenie'          ,'1969-10-04'    ,'2025-11-15'   ,'foto_queenie.png'        ,NULL),
+    ('theknight'        ,'the KNIGHT'       ,'2000-02-24'    ,'2025-11-08'   ,'foto_theknight.png'      ,'o.o'),
+    ('babaisme'         ,'babaisyou'        ,'2009-03-13'    ,'2025-12-01'   ,'foto_babaisme.png'       ,'me is baba!'),
+    ('red_is_sus'       ,'imposter'         ,'2008-06-15'    ,'2025-12-07'   ,'foto_red_is_sus.png'     ,'amogos'),
+    ('jam_saltram'      ,'jam saltram'      ,'1985-04-23'    ,'2025-09-09'   ,'foto_jim_saltram.png'    ,'Vocês usam RAM nesse site?! Que antiquado...'),
+    ('mrpuzzles'        ,'Mr. Puzzles'      ,'2000-10-31'    ,'2025-12-24'   ,'foto_mrpuzzles.png'      ,'e v i l   b e n c h')
 ;
 
 INSERT INTO segue
     (user_tag1  , user_tag2)    VALUES
-    ('ana', 'carla'),
-    ('yay', 'bruno'),
+    ('ana'          , 'carla'),
+    ('yay'          , 'bruno'),
     ('sixbancoseven', 'conta'),
     ('sixbancoseven', 'bomDIA'),
-    ('yay', 'sixbancoseven'),
-    ('yay', 'abobora'),
+    ('yay'          , 'sixbancoseven'),
+    ('yay'          , 'abobora'),
     ('sixbancoseven', 'yay'),
-    ('carla', 'diego'),
-    ('yay', 'ana'),
-    ('yay', 'conta'),
-    ('yay', 'bomDIA'),
-    ('ana'      , 'diego'),
-    ('bruno', 'ana'),
-    ('ana'      , 'bruno'),
+    ('carla'        , 'diego'),
+    ('yay'          , 'ana'),
+    ('yay'          , 'conta'),
+    ('yay'          , 'bomDIA'),
+    ('ana'          , 'diego'),
+    ('bruno'        , 'ana'),
+    ('ana'          , 'bruno'),
     ('sixbancoseven', 'abobora'),
-    ('bruno','sixbancoseven'),
+    ('bruno'        ,'sixbancoseven'),
     ('sixbancoseven', 'bruno'),
-    ('ana','sixbancoseven'),
-    ('carla','sixbancoseven'),
-    ('conta','sixbancoseven'),
+    ('ana'          ,'sixbancoseven'),
+    ('carla'        ,'sixbancoseven'),
+    ('conta'        ,'sixbancoseven'),
     ('sixbancoseven', 'carla'),
-    ('yay', 'carla'),
-    ('yay', 'diego'),
-    ('diego','sixbancoseven'),
-    ('bomDIA','sixbancoseven')
+    ('yay'          , 'carla'),
+    ('yay'          , 'diego'),
+    ('diego'        ,'sixbancoseven'),
+    ('bomDIA'       ,'sixbancoseven'),
+    ('kinger'       , 'queenie'),
+    ('queenie'      , 'kinger'),
+    ('shrek'        , 'diego'),
+    ('diego'        , 'shrek'),
+    ('zZzGustavozZz', 'agnaldo'),
+    ('agnaldo'      , 'zZzGustavozZz'),
+    ('peixebolagato', 'diego'),
+    ('diego'        , 'peixebolagato'),
+    ('mrpuzzles'    , 'peixebolagato'),
+    ('jam_saltram'  , 'conta'),
+    ('conta'        , 'jam_saltram'),
+    ('babaisme'     , 'yay'),
+    ('yay'          , 'babaisme'),
+    ('red_is_sus'   , 'theknight'),
+    ('theknight'    , 'babaisme'),
+    ('abobora'      , 'shrek'),
+    ('shrek'        , 'abobora'),
+    ('bomDIA'       , 'yay'),
+    ('carla'        , 'babaisme'),
+    ('bruno'        , 'zZzGustavozZz'),
+    ('zZzGustavozZz', 'bruno'),
+    ('kinger'       , 'abobora'),
+    ('queenie'      , 'bomDIA'),
+    ('agnaldo'      , 'shrek'),
+    ('peixebolagato', 'mrpuzzles'),
+    ('theknight'    , 'diego'),
+    ('red_is_sus'   , 'conta'),
+    ('jam_saltram'  , 'zZzGustavozZz'),
+    ('babaisme'     , 'red_is_sus'),
+    ('mrpuzzles'    , 'sixbancoseven'),
+    ('shrek'        , 'kinger'),
+    ('agnaldo'      , 'peixebolagato')
 ;
 
 UPDATE usuario SET seguidores = (
@@ -205,10 +248,14 @@ INSERT INTO tag (nome) VALUES
 ('air fryer acoplada');
 
 INSERT INTO localizacao 
-    (nome   ,anguloX, anguloY) VALUES
+    (nome   , anguloX, anguloY) VALUES
     ('IC'   , -22.81372610472813    , -47.06384660893944 ),
     ('CB'   , -22.817531128749707   , -47.06858811274335 ),
-    ('IFGW' , -22.81749878775169    , -47.067696591066365);
+    ('IFGW' , -22.81749878775169    , -47.067696591066365),
+    ('DEQ'  , -22.816459199417327   , -47.06721778613684 ),
+    ('PB'   , -22.817473631157807   , -47.07067376992894 ),
+    ('IQ'   , -22.81868990367614    , -47.068259447906556 ),
+    ('FEA'  , -22.820505070964888   , -47.067722194687036);
 
 INSERT INTO assento 
 (id , data_publicacao   , estado      , nome_localizacao) VALUES
@@ -223,7 +270,13 @@ INSERT INTO assento
 (9          , '2026-02-01'      , 'existe'    , 'CB'),
 (10         , '2026-01-02'      , 'existe'    , 'CB'),
 (11         , '2026-01-01'      , 'existe'    , 'CB'),
-(12         , '2026-01-01'      , 'nao existe', 'CB');
+(12         , '2026-01-01'      , 'existe'    , 'CB'),
+(13         , '2026-08-04'      , 'existe'    , 'DEQ'),
+(14         , '2026-09-03'      , 'existe'    , 'PB'),
+(15         , '2026-09-12'      , 'nao existe', 'IQ'),
+(16         , '2026-05-02'      , 'existe'    , 'IQ'),
+(17         , '2026-02-09'      , 'existe'    , 'FEA'),
+(18         , '2026-11-23'      , 'existe'    , 'FEA');
 
 INSERT INTO foto (file_path, id_assento) VALUES
 ('000000001.jpg', 1),
@@ -246,14 +299,26 @@ INSERT INTO foto (file_path, id_assento) VALUES
 ('000000018.jpg', 11),
 ('000000019.jpg', 12),
 ('000000020.jpg', 12),
-('000000021.jpg', 12);
+('000000021.jpg', 12),
+('000000022.jpg', 13),
+('000000023.jpg', 14),
+('000000024.jpg', 14),
+('000000025.jpg', 15),
+('000000026.jpg', 15),
+('000000027.jpg', 16),
+('000000028.jpg', 17),
+('000000029.jpg', 17),
+('000000030.jpg', 18);
 
 INSERT INTO fabricante (nome, cnpj) VALUES
 ('Tramontana S.A.', '12.345.678/0001-90'),
 ('Tak&Stik Móveis', '98.765.432/0001-10'),
 ('Ikéia Brasil', '11.222.333/0001-44'),
 ('Herman Muller', '55.666.777/0001-88'),
-('Marfinito Plásticos', '44.555.666/0001-99');
+('Marfinito Plásticos', '44.555.666/0001-99'),
+('Void Benches', '00.000.000/0000-00'),
+('Caine & Abel Seats and Adventures Co', '57.575.757/5757-57'),
+('Chico Bancos', '11.111.111/1111-11');
 
 INSERT INTO produz (cnpj_fabricante, id_assento) VALUES
 ('12.345.678/0001-90', 1),
@@ -267,7 +332,13 @@ INSERT INTO produz (cnpj_fabricante, id_assento) VALUES
 ('11.222.333/0001-44', 9),
 ('11.222.333/0001-44', 10),
 ('11.222.333/0001-44', 11),
-('98.765.432/0001-10', 12);
+('98.765.432/0001-10', 12),
+('00.000.000/0000-00', 13),
+('57.575.757/5757-57', 14),
+('57.575.757/5757-57', 15),
+('11.111.111/1111-11', 16),
+('57.575.757/5757-57', 17),
+('11.111.111/1111-11', 18);
 
 -- tags que descrevem o assento de id 1, e assim para os outros assentos
 INSERT INTO descreve (id_tag, id_assento)
@@ -393,20 +464,145 @@ WHERE nome IN (
     'ar livre'
 );
 
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 13
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'acompanha uma mesa',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 14
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 15
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 16
+FROM tag
+WHERE nome IN (
+    'social',
+    'material: pedra',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 17
+FROM tag
+WHERE nome IN (
+    'possui encosto',
+    'possui braço',
+    'social',
+    'material: madeira',
+    'dá para deitar',
+    'ar livre'
+);
+
+INSERT INTO descreve (id_tag, id_assento)
+SELECT id, 18
+FROM tag
+WHERE nome IN (
+    'possui encosto',
+    'social',
+    'material: metal',
+    'dá para deitar',
+    'ar livre'
+);
+
+
 INSERT INTO avalia
     (user_tag, id_assento, nota, data_avaliacao, comentario) VALUES
-    ('ana',   1,  5, '2026-10-02', 'Sombra o dia todo, ótimo para ler'),
-    ('ana',   6,  3, '2026-09-10', 'Ok, mas fica perto do barulho'),
-    ('ana',   7,  4, '2026-04-12', NULL),
-    ('bruno', 1,  4, '2026-10-05', 'Bom, só falta uma tomada'),
-    ('bruno', 3,  2, '2026-08-15', 'Dói quando eu sento'),
-    ('bruno', 12, 1, '2026-01-20', 'Quebrado, não dá para sentar'),
-    ('carla', 1,  5, '2026-10-10', NULL),
-    ('carla', 8,  4, '2026-05-18', 'Tranquilo à tarde'),
-    ('carla', 9,  3, '2026-02-25', NULL),
-    ('sixbancoseven', 4,  4, '2026-07-21', NULL),
-    ('sixbancoseven', 11, 5, '2026-01-14', 'Melhor do CB'),
-    ('sixbancoseven', 12,  2, '2026-06-30', 'Bate sol forte')
+    ('ana'             ,  1, 5, '2026-10-02', 'Sombra o dia todo, ótimo para ler'),
+    ('ana'             ,  6, 3, '2026-09-10', 'Ok, mas fica perto do barulho'),
+    ('ana'             ,  7, 4, '2026-04-12', NULL),
+    ('bruno'           ,  1, 4, '2026-10-05', 'Bom, só falta uma tomada'),
+    ('bruno'           ,  3, 2, '2026-08-15', 'Dói quando eu sento'),
+    ('bruno'           , 12, 1, '2026-01-20', 'Quebrado, não dá para sentar'),
+    ('carla'           ,  1, 5, '2026-10-10', NULL),
+    ('carla'           ,  8, 4, '2026-05-18', 'Tranquilo à tarde'),
+    ('carla'           ,  9, 3, '2026-02-25', NULL),
+    ('sixbancoseven'   ,  4, 4, '2026-07-21', NULL),
+    ('sixbancoseven'   , 11, 5, '2026-01-14', 'Melhor do CB'),
+    ('sixbancoseven'   , 12, 2, '2026-06-07', 'Bate sol forte'),
+    ('diego'           ,  7, 2, '2026-04-29', NULL),
+    ('diego'           , 11, 3, '2026-02-01', NULL),
+    ('diego'           , 14, 5, '2026-09-02', NULL),
+    ('diego'           , 18, 4, '2026-09-03', NULL),
+    ('abobora'         , 17, 4, '2026-10-02', 'É bom, lugar muito chill'),
+    ('abobora'         , 16, 2, '2026-10-02', 'eu odeio química'),
+    ('conta'           , 11, 3, '2026-10-03', 'Mediano.'),
+    ('conta'           , 15, 3, '2026-10-03', 'Mediano.'),
+    ('conta'           , 16, 3, '2026-10-03', 'Mediano.'),
+    ('conta'           , 17, 3, '2026-10-03', 'Mediano.'),
+    ('bomDIA'          , 17, 5, '2026-06-01', 'bom dia'),
+    ('bomDIA'          , 15, 5, '2026-07-01', 'bom dia'),
+    ('bomDIA'          ,  6, 5, '2026-08-01', 'bom dia'),
+    ('yay'             , 14, 3, '2026-02-28', 'É um dos bancos já feitos.'),
+    ('yay'             , 11, 5, '2026-03-04', 'yupeee'),
+    ('shrek'           , 11, 5, '2026-11-11',
+'⢀⡴⠑⡄⠀⠀⠀⠀⠀⠀⠀⣀⣀⣤⣤⣤⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀ 
+⠸⡇⠀⠿⡀⠀⠀⠀⣀⡴⢿⣿⣿⣿⣿⣿⣿⣿⣷⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠑⢄⣠⠾⠁⣀⣄⡈⠙⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⢀⡀⠁⠀⠀⠈⠙⠛⠂⠈⣿⣿⣿⣿⣿⠿⡿⢿⣆⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⢀⡾⣁⣀⠀⠴⠂⠙⣗⡀⠀⢻⣿⣿⠭⢤⣴⣦⣤⣹⠀⠀⠀⢀⢴⣶⣆ 
+⠀⠀⢀⣾⣿⣿⣿⣷⣮⣽⣾⣿⣥⣴⣿⣿⡿⢂⠔⢚⡿⢿⣿⣦⣴⣾⠁⠸⣼⡿ 
+⠀⢀⡞⠁⠙⠻⠿⠟⠉⠀⠛⢹⣿⣿⣿⣿⣿⣌⢤⣼⣿⣾⣿⡟⠉⠀⠀⠀⠀⠀ 
+⠀⣾⣷⣶⠇⠀⠀⣤⣄⣀⡀⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀ 
+⠀⠉⠈⠉⠀⠀⢦⡈⢻⣿⣿⣿⣶⣶⣶⣶⣤⣽⡹⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠀⠀⠀⠉⠲⣽⡻⢿⣿⣿⣿⣿⣿⣿⣷⣜⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣷⣶⣮⣭⣽⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠀⠀⣀⣀⣈⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠇⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠀⠀⠀⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀ 
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠻⠿⠿⠿⠿⠛⠉⠀⠀⠀bom, pó sentá'),
+    ('zZzGustavozZz'   , 13, 4, '2026-06-30', 'Meio escuro à noite, mas perto da rua'),
+    ('zZzGustavozZz'   , 17, 4, '2026-07-06', 'Não é ruim'),
+    ('zZzGustavozZz'   , 14, 3, '2026-07-25', NULL),
+    ('agnaldo'         , 14, 1, '2026-04-20', NULL),
+    ('agnaldo'         , 15, 2, '2026-04-21', NULL),
+    ('agnaldo'         , 17, 3, '2026-06-22', NULL),
+    ('agnaldo'         , 18, 3, '2026-09-27', NULL),
+    ('peixebolagato'   , 11, 5, '2026-08-30', 'eu aprovo'),
+    ('peixebolagato'   ,  2, 5, '2026-10-30', 'acolchoado e perfeito pra descansar, e melhor ainda quanto tem coffee break por perto'),
+    ('kinger'          ,  7, 5, '2026-06-15', 'There are bugs around! I love them :D'),
+    ('kinger'          , 12, 5, '2026-07-09', 'Such a nice view of the sky, I love lying down on it at night and stargazing!'),
+    ('queenie'         , 12, 5, '2026-07-09', 'Love the vibes at night <3'),
+    ('queenie'         ,  1, 4, '2026-08-02', NULL),
+    ('queenie'         , 15, 2, '2026-06-08', 'Not so comfortable, pretty badly positioned'),
+    ('queenie'         ,  6, 4, '2026-11-20', 'Fresh air'),
+    ('theknight'       , 17, 5, '2026-09-04', NULL),
+    ('theknight'       , 18, 5, '2026-09-04', NULL),
+    ('babaisme'        , 14, 5, '2026-11-03', 'baba is sit :3'),
+    ('babaisme'        ,  4, 5, '2026-11-17', 'outlet is near, phone is charge'),
+    ('red_is_sus'      , 11, 2, '2026-04-01', 'ඞ'),
+    ('jam_saltram'     ,  4, 4, '2026-11-01', 'Truly affordable.'),
+    ('jam_saltram'     ,  2, 3, '2026-11-01', 'Mildly disappointing.'),
+    ('jam_saltram'     ,  7, 3, '2026-11-01', NULL),
+    ('jam_saltram'     ,  5, 2, '2026-11-01', NULL),
+    ('jam_saltram'     ,  8, 2, '2026-11-01', NULL),
+    ('jam_saltram'     , 11, 3, '2026-11-01', NULL),
+    ('jam_saltram'     , 13, 1, '2026-11-01', 'claude, write the worst review ever trash talking this bench, make no mistakes'),
+    ('jam_saltram'     , 15, 2, '2026-11-01', NULL),
+    ('mrpuzzles'       , 12, 4, '2026-11-28', 'Bench is perfect, but im giving it a 4 because im sad')
 ;
 
 
