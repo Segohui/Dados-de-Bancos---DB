@@ -270,8 +270,11 @@ SET r.nota = row.nota,
     r.data_avaliacao = date(row.data),
     r.comentario = row.comentario;
 
-MATCH (cb:Localizacao {nome: 'CB'})
-WITH cb
-MATCH (ifgw:Localizacao {nome: 'IFGW'})
-MERGE (cb)-[r1:PERTO_DE]->(ifgw)
-  SET r1.metros = 250, r1.caminhada_min = 3;
+// 8. Distâncias entre todos os institutos (:DISTA_DE)
+MATCH (l1:Localizacao), (l2:Localizacao)
+WHERE l1.nome < l2.nome
+MERGE (l1)-[r:DISTA_DE]->(l2)
+SET r.metros = round(point.distance(
+  point({latitude: l1.anguloX, longitude: l1.anguloY}),
+  point({latitude: l2.anguloX, longitude: l2.anguloY})
+));
