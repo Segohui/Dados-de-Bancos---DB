@@ -17,6 +17,6 @@ def execute_file(driver, path):
 
 with GraphDatabase.driver(URI, auth=AUTH) as driver:
     driver.verify_connectivity()
-    execute_file(driver, "cypher/schema.cypher")
-    execute_file(driver, "cypher/data.cypher")
-    execute_file(driver, "cypher/queries.cypher")
+    execute_file(driver, "nosql/cypher/schema.cypher")
+    execute_file(driver, "nosql/cypher/data.cypher")
+    execute_file(driver, "nosql/cypher/queries.cypher")
