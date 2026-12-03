@@ -1,4 +1,4 @@
-// População do Grafo (similar ao schema.sql)
+// População do Grafo
 
 // Limpa os dados existentes para que a carga possa ser executada novamente.
 MATCH (n)
