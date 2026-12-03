@@ -1,0 +1,1 @@
+*Gemini 4 Neon, modo Médio*: Utilizado para transferir população de dados de .sql para .cypher, além de configurar o docker e escrever o run_nosql.py. Utilizado também para organizar e verificar a completudo do README.md.
