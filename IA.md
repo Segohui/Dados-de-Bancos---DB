@@ -1,0 +1,1 @@
+*Gemini 4 Neon, modo Médio*: Utilizado para escrever o run_sql.py e também para organizar e verificar a completudo do README.md na raiz do projeto e o sql/README.md.

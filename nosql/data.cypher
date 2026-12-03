@@ -1,4 +1,4 @@
-// População do Grafo (similar ao schema.sql)
+// População do Grafo
 
 // Limpa os dados existentes para que a carga possa ser executada novamente.
 MATCH (n)
@@ -270,11 +270,14 @@ SET r.nota = row.nota,
     r.data_avaliacao = date(row.data),
     r.comentario = row.comentario;
 
-// 8. Distâncias entre todos os institutos (:DISTA_DE)
-MATCH (l1:Localizacao), (l2:Localizacao)
+MATCH (l1:Localizacao)
+WITH l1
+MATCH (l2:Localizacao)
 WHERE l1.nome < l2.nome
-MERGE (l1)-[r:DISTA_DE]->(l2)
-SET r.metros = round(point.distance(
+WITH l1, l2, round(point.distance(
   point({latitude: l1.anguloX, longitude: l1.anguloY}),
   point({latitude: l2.anguloX, longitude: l2.anguloY})
-));
+)) AS dist
+WHERE dist <= 300
+MERGE (l1)-[r:PERTO_DE]->(l2)
+SET r.distancia = dist;
