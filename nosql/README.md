@@ -1,51 +1,68 @@
 # Entrega NoSQL: Modelagem em Grafos (Neo4j)
 
-## 1. Motivação
-O **Neo4j** complementa o banco relacional (`../sql/`) atuando nas **recomendações**. Em vez de replicar todas as tabelas do SQL, projetamos no grafo apenas as entidades e relacionamentos que se beneficiam das travessias:
+## 1. Motivação e Arquitetura Híbrida
 
-* **No Neo4j:** `:Usuario`, `:Assento`, `:Tag`, `:Localizacao` e as arestas `:SEGUE`, `:AVALIOU`, `:FICA_EM`, `:TEM_TAG` e `:PERTO_DE`.
-* **Exclusivos do SQL:** `foto`, `fabricante`, `produz`, `moderador`, `sugestao`, `manutencao` e campos cadastrais/contadores (`biografia`, `data_nascimento`, `media_rate`, validações `CHECK`).
+O **Neo4j** complementa o banco relacional (`../sql/`) atuando nas **recomendações** e nas travessias da rede social. Optamos por um banco orientado a grafos (em vez de bancos de documentos ou chave-valor) porque o valor principal das nossas novas consultas está nas relações de múltiplos saltos entre usuários, assentos, tags e localizações, que no SQL exigiriam múltiplos `JOIN`s e autojunções custosas.
 
- o SQL permanece como fonte da verdade para escritas e moderação, enquanto o grafo atua como projeção de leitura e recomendação.
+Em vez de replicar todas as tabelas do SQL, projetamos no grafo apenas as entidades e relacionamentos que se beneficiam das travessias:
+
+- **No Neo4j (leitura e recomendação):** `:Usuario`, `:Assento`, `:Tag`, `:Localizacao` e as arestas `:SEGUE`, `:AVALIOU`, `:FICA_EM`, `:TEM_TAG` e `:PERTO_DE`.
+- **Exclusivos do SQL (fonte da verdade transacional):** `foto`, `fabricante`, `produz`, `moderador`, `sugestao`, `manutencao` e campos cadastrais/contadores (`biografia`, `data_nascimento`, `media_rate`, validações `CHECK`).
+
+Assim, o SQL permanece como fonte da verdade para escritas, integridade referencial e moderação, enquanto o grafo atua como projeção de leitura e recomendação atualizada com consistência eventual.
+
+![Arquitetura híbrida entre SQLite e Neo4j](imagens/architecture.png)
 
 ---
 
-## 2. Modelo do Grafo
+## 2. Modelo do Grafo e Decisões de Projeto
+
+O esquema abaixo resume os quatro tipos de nós e os cinco relacionamentos modelados no Neo4j:
+
+![Esquema do grafo no Neo4j](imagens/visualisation.png)
 
 ### Nós (`schema.cypher`)
 | Rótulo | Chave Única | Propriedades no Grafo |
 | :--- | :--- | :--- |
-| `:Usuario` | `user_tag` | `username` |
-| `:Assento` | `id` | `data_publicacao`, `estado` |
-| `:Tag` | `nome` |: |
-| `:Localizacao` | `nome` | `anguloX`, `anguloY` |
+| `:Usuario` | `user_tag` (String) | `username` (String) |
+| `:Assento` | `id` (Integer) | `data_publicacao` (Date), `estado` (String) |
+| `:Tag` | `nome` (String) | Nenhuma |
+| `:Localizacao` | `nome` (String) | `anguloX` (Float), `anguloY` (Float) |
 
 ### Relacionamentos (`data.cypher`)
 | Relacionamento | Padrão | Propriedades | Finalidade |
 | :--- | :--- | :--- | :--- |
-| `:SEGUE` | `(:Usuario)-[:SEGUE]->(:Usuario)` |: | Rede social direcionada |
-| `:AVALIOU` | `(:Usuario)-[:AVALIOU]->(:Assento)` | `nota`, `data_avaliacao`, `comentario` | Notas e afinidade usuário–assento |
-| `:FICA_EM` | `(:Assento)-[:FICA_EM]->(:Localizacao)` |: | Localização do assento no campus |
-| `:TEM_TAG` | `(:Assento)-[:TEM_TAG]->(:Tag)` |: | Características modulares do assento |
-| `:PERTO_DE` | `(:Localizacao)-[:PERTO_DE]->(:Localizacao)` | `metros` | Distância calculada via `point.distance()`, conectando os institutos entre si |
+| `:SEGUE` | `(:Usuario)-[:SEGUE]->(:Usuario)` | Nenhuma | Rede social direcionada |
+| `:AVALIOU` | `(:Usuario)-[:AVALIOU]->(:Assento)` | `nota` (Integer), `data_avaliacao` (Date), `comentario` (String / null) | Notas e afinidade usuário-assento |
+| `:FICA_EM` | `(:Assento)-[:FICA_EM]->(:Localizacao)` | Nenhuma | Localização do assento no campus |
+| `:TEM_TAG` | `(:Assento)-[:TEM_TAG]->(:Tag)` | Nenhuma | Características modulares do assento |
+| `:PERTO_DE` | `(:Localizacao)-[:PERTO_DE]->(:Localizacao)` | `metros` (Integer) | Distância calculada via `point.distance()`, conectando os institutos entre si |
+
+### Justificativa das Decisões de Modelagem
+- **Chaves e unicidade (`schema.cypher`):** criamos constraints `IS UNIQUE` para `Usuario.user_tag`, `Assento.id`, `Tag.nome` e `Localizacao.nome`. Além de impedir duplicação de nós em cargas repetidas (`MERGE`), o Neo4j cria índices automáticos que aceleram a busca inicial das consultas.
+- **Tipos de dados nativos:** datas (`data_publicacao` e `data_avaliacao`) são convertidas com `date()` para permitir filtros e ordenações temporais sem ambiguidade; notas (`nota`), identificadores (`id`) e distâncias (`metros`) usam inteiros; coordenadas (`anguloX`, `anguloY`) usam ponto flutuante em graus WGS-84, consumidos pela função espacial nativa `point.distance()`.
+- **Propriedades em arestas:** em vez de criar um nó intermediário para cada avaliação (como na tabela associativa `avalia` do SQL), a avaliação foi modelada diretamente na aresta `:AVALIOU` com `nota`, `data_avaliacao` e `comentario`. Isso reduz o número de saltos nas consultas de recomendação.
+- **Direção de `:PERTO_DE`:** o Neo4j exige que toda aresta seja gravada com uma direção. Para evitar duplicar dados e gerar inconsistências nas distâncias, gravamos apenas uma aresta por par de localizações (`l1.nome < l2.nome`), podendo percorrê-la nos dois sentidos nas consultas ao omitir a ponta da seta (`-[:PERTO_DE]-`).
+- **Idempotência da carga:** o script `data.cypher` executa limpeza inicial (`DETACH DELETE`) seguida de `MERGE`, garantindo que a população possa ser executada novamente sem duplicar nós ou relacionamentos.
 
 ---
 
 ## 3. Volume de Dados Populados
 O script `data.cypher` limpa e repopula o grafo, com:
-* **7** localizações da Unicamp (`IC`, `CB`, `IFGW`, `DEQ`, `PB`, `IQ`, `FEA`)
-* **20** usuários e **57** conexões `:SEGUE`
-* **18** assentos, **16** tags e **57** avaliações `:AVALIOU`
-* Arestas `:PERTO_DE` calculadas automaticamente a partir das coordenadas geográficas (`anguloX`, `anguloY`)
+- **7** localizações da Unicamp (`IC`, `CB`, `IFGW`, `DEQ`, `PB`, `IQ`, `FEA`)
+- **20** usuários e **57** conexões `:SEGUE`
+- **18** assentos, **16** tags e **57** avaliações `:AVALIOU`
+- Arestas `:PERTO_DE` calculadas automaticamente a partir das coordenadas geográficas (`anguloX`, `anguloY`)
 
 ---
 
-## 4. Arquivos dessa Pasta
-* `schema.cypher`: Constraints de unicidade e índices do grafo.
-* `data.cypher`: População completa de nós e relacionamentos.
-* `run_nosql.py`: Script Python para aplicar `schema.cypher` e `data.cypher`.
-* `queries/`: Consultas em Cypher.
-* `ata_tribunal/`: Registros do tribunal e documentação complementar.
+## 4. Arquivos desta Pasta
+- `schema.cypher`: Constraints de unicidade e índices do grafo.
+- `data.cypher`: População completa de nós e relacionamentos.
+- `run_nosql.py`: Script Python para aplicar `schema.cypher` e `data.cypher`.
+- `queries/`: Consultas em Cypher (`recommended_seats.cypher` e `suggested_profiles.cypher`).
+- `imagens/`: Diagramas e capturas de tela da modelagem e das consultas.
+- `ata_tribunal/`: Registros escaneados da atividade do tribunal.
 
 ## 5. Como Executar
 Leia o [Guia de Setup](../README.md) na raiz do repositório e rode:
@@ -63,7 +80,7 @@ Para as duas recomendações, começamos pelas pessoas que o usuário segue. A p
 
 Escolhemos o Neo4j para essa parte porque as queries podem percorrer as relações que já existem no grafo. Por exemplo, para sugerir um perfil em SQL, teríamos que juntar a tabela `segue` com ela mesma. No grafo, partimos do usuário e seguimos duas vezes a seta `SEGUE`.
 
-### Consulta 1 – Recomendação de bancos
+### Consulta 1: Recomendação de bancos
 
 #### Explicação
 
@@ -75,7 +92,7 @@ Para cada banco, a query busca a localização, conta quantas dessas pessoas der
 
 O ranking geral leva em conta todas as avaliações do banco. Essa recomendação usa as notas de quem o usuário escolheu acompanhar, o que ajuda a descobrir um lugar para estudar ou descansar a partir da experiência dessas pessoas.
 
-### Consulta 2 – Sugestão de perfis
+### Consulta 2: Sugestão de perfis
 
 #### Explicação
 
