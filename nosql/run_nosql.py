@@ -3,6 +3,7 @@ from neo4j import GraphDatabase
 
 URI = "bolt://neo4j:7687"
 AUTH = ("neo4j", "banco1984")
+NOSQL_DIR = Path(__file__).resolve().parent
 
 def execute_file(driver, path):
     content = Path(path).read_text(encoding="utf-8")
@@ -17,6 +18,5 @@ def execute_file(driver, path):
 
 with GraphDatabase.driver(URI, auth=AUTH) as driver:
     driver.verify_connectivity()
-    execute_file(driver, "nosql/cypher/schema.cypher")
-    execute_file(driver, "nosql/cypher/data.cypher")
-    execute_file(driver, "nosql/cypher/queries.cypher")
+    execute_file(driver, NOSQL_DIR / "schema.cypher")
+    execute_file(driver, NOSQL_DIR / "data.cypher")
