@@ -104,6 +104,31 @@ Cada perfil aparece uma vez, com a `user_tag`, o `username` e a quantidade de pe
 
 Essa sugestão ajuda o usuário a encontrar novos perfis mesmo sem saber o nome de quem procurar. Damos prioridade aos perfis que várias pessoas que ele segue já acompanham.
 
+### Consulta 3 – Recomendação de usuários do mesmo instituto
+
+#### Explicação
+
+A query começa pelos institutos onde o usuário já avaliou algum banco. Depois procura outros usuários que também avaliaram bancos nesses institutos, retirando o próprio usuário e quem ele já segue.
+
+Cada usuário aparece uma vez, com a `user_tag`, o `username`, os institutos em comum, quantos são e quantos bancos ele avaliou neles. O resultado fica ordenado pela quantidade de institutos em comum, depois pelo número de bancos avaliados e, por fim, pela `user_tag`. [recommended_users.cypher](queries/recommended_users.cypher)
+
+#### Relevância
+
+Quem avaliou bancos nos mesmos lugares conhece e provavelmente convive nos mesmos espaços, então a sugestão ajuda a conectar pessoas a partir de um interesse em comum e não só da rede de amigos, como na consulta 2.
+
+### Consulta 4 – Sugestão de bancos em institutos próximos
+
+#### Explicação
+
+A query pega os institutos dos bancos que o usuário avaliou e segue as arestas `:PERTO_DE` até os institutos vizinhos. Essas arestas são criadas em `data.cypher` apenas entre institutos até 300 metros um do outro, e só em um sentido, por isso a query não usa direção. Entram os bancos com estado `existe` que o usuário ainda não avaliou e que tenham pelo menos uma avaliação.
+
+Para cada banco, a query mostra o instituto, de quais institutos avaliados ele está perto, a menor distância em metros, o número de avaliações e a média das notas. Ela ordena pela maior média, depois pelo maior número de avaliações e pelo menor ID. [nearby_seats.cypher](queries/nearby_seats.cypher)
+
+#### Relevância
+
+Quem gostou de um banco costuma querer um lugar parecido sem andar muito. Aqui o grafo usa a proximidade entre institutos para sugerir bancos que o usuário ainda não conhece.
+
+
 ### Como executar
 
 Com o banco populado, rode o comando abaixo para escolher o usuário.
