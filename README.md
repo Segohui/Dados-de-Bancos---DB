@@ -66,4 +66,5 @@ O script aplica `nosql/schema.cypher` e popula o grafo de forma idempotente a pa
 ## Equipe
 * Pedro Barbosa Cerqueira - RA: 268862
 * Pedro Morais Leal - RA: 237565
+* Matheus Pinheiro Porfirio Sampaio - RA: 215436
 * Coloquem o de vcs
